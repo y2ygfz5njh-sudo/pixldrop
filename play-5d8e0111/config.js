@@ -14,10 +14,15 @@ window.PIXL_CONFIG = {
   supabaseUrl: "https://zhvwlrmtaaqaapbqcinm.supabase.co",   // pixldrop-test (DEVELOPMENT project)
   supabasePublishableKey: "sb_publishable_ISHgRmnlAyynPe8vTI1GMg_NKCARHvb",
 
-  // Founding Artist Pass (Experiment 1). A Stripe Payment Link (https://buy.stripe.com/...).
+  // Founding Artist Pass (Experiment 1). A Stripe Payment Link.
   // "test" = Stripe test mode (no real money). Switch to a LIVE link + "live" only after Danny approves.
-  foundingPassLink: "",   // opens when the LIVE link is approved
-  foundingPassMode: "live",
+  // The button stays OFF unless foundingPassEnabled is true AND the link type matches the mode
+  // (test mode needs a test_ link). A LIVE link additionally needs the foundingPassLiveApproved switch set to true,
+  // which only Danny may set. The published website build (make_site.py) always forces all of this off.
+  foundingPassEnabled: false,
+  foundingPassMode: "disabled",          // "disabled" | "test" | "live"
+  foundingPassLiveApproved: false,
+  foundingPassLink: "",
 
   // Social links — paste your real profile URLs once the accounts exist.
   socials: {

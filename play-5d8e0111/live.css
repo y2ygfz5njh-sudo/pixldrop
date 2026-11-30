@@ -433,3 +433,5 @@ ul.plain { margin: 0; padding-left: 18px; color: var(--muted); }
   .tabs .n { display: none; }
 }
 .plan > p.muted { min-height: 3.1em; }
+.mock a { color: inherit; font-weight: 700; text-decoration: underline; }
+.notice { display: flex; flex-direction: column; gap: 6px; color: var(--text); padding-left: 20px; }

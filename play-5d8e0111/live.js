@@ -126,6 +126,18 @@ function pixelChart(canvas, series) {
     ctx.fillStyle = series[si].color; ctx.fillRect(x, H - h, bw, h); ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.fillRect(x + bw - 1, H - h, 1, h); ctx.fillStyle = 'rgba(255,255,255,.4)'; ctx.fillRect(x, H - h, bw, 1); }));
   return months;
 }
+/* ───────── tester safety: feedback + one-time notice ───────── */
+const FEEDBACK_EMAIL = 'tgrealcooltg@gmail.com';
+const feedbackHref = () => `mailto:${FEEDBACK_EMAIL}?subject=${encodeURIComponent('PIXL DROP tester feedback')}&body=${encodeURIComponent(`What happened:\n\nWhat you expected:\n\nPhone or computer (and browser):\n\nPage: ${location.hash || '#/feed'}\n`)}`;
+document.addEventListener('click', (e) => { const a = e.target.closest?.('[data-feedback]'); if (a) a.href = feedbackHref(); });
+const TESTER_NOTICE = `<ul class="plain notice"><li><b>This is a public test.</b> Anyone with the link can open it.</li><li><b>No real money.</b> Sales and plans are simulated.</li><li><b>Don't post confidential art or personal information</b> (no real name, address or phone number in your profile).</li><li>Use a <b>new password</b> you don't use anywhere else.</li><li>Test accounts and art may be deleted when the test ends.</li></ul>`;
+function showTesterNotice() {
+  if (localStorage.getItem('pixl-notice-v1')) return;
+  modal(`<div class="dlg-head"><h2 id="dlg-title">${icon('shield')} Welcome, tester!</h2></div>${TESTER_NOTICE}
+    <div class="row" style="margin-top:14px"><button class="btn" data-close id="notice-ok">I understand</button><a class="btn ghost" data-feedback href="#">Send feedback</a></div>`);
+  dlg.querySelector('#notice-ok').addEventListener('click', () => localStorage.setItem('pixl-notice-v1', '1'));
+}
+
 /* ───────── dialog ───────── */
 const dlg = document.getElementById('dlg');
 function modal(html) { document.getElementById('dlg-body').innerHTML = html; dlg.showModal(); dlg.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => dlg.close())); return dlg; }
@@ -134,7 +146,7 @@ document.getElementById('more').addEventListener('click', () => {
   const link = (h, i, l, d) => `<a class="more-link" href="${h}" data-close>${icon(i)}<span><b>${l}</b><small>${d}</small></span></a>`;
   modal(`<div class="dlg-head"><h2 id="dlg-title">More</h2><button class="iconbtn" data-close aria-label="Close">${icon('close')}</button></div>
     <div class="more-grid">${link('#/crews', 'crews', 'Crews', 'Team up with other artists')}${link('#/plans', 'plans', 'Plans', 'Free and Creator')}
-    ${link('#/settings', 'settings', 'Settings', 'Profile, theme, privacy')}${state.profile ? link('#/earnings', 'coin', 'Money', 'Your simulated sales and earnings') : link('#/auth', 'profile', 'Sign in', 'Or create an account')}</div>`);
+    ${link('#/settings', 'settings', 'Settings', 'Profile, theme, privacy')}${`<a class="more-link" href="${feedbackHref()}">${icon('bell')}<span><b>Send feedback</b><small>Report a problem or idea</small></span></a>`}${state.profile ? link('#/earnings', 'coin', 'Money', 'Your simulated sales and earnings') : link('#/auth', 'profile', 'Sign in', 'Or create an account')}</div>`);
 });
 /* ───────── session ───────── */
 const state = { user: null, profile: null, settings: { ...DEFAULT_SETTINGS } };
@@ -192,7 +204,7 @@ function auth(mode = 'signin') {
       <form id="f" class="panel stack" novalidate>
         <label>Email<input id="email" type="email" autocomplete="email" required></label>
         <label>Password<input id="pw" type="password" autocomplete="${mode === 'signin' ? 'current-password' : 'new-password'}" minlength="8" required></label>
-        ${mode === 'signup' ? '<label>Username<input id="un" autocomplete="nickname" maxlength="21" placeholder="pixelqueen"></label><p class="muted" style="margin:0">You must be 18+ to buy or sell for money. Younger artists can still draw and share.</p>' : ''}
+        ${mode === 'signup' ? `<label>Username<input id="un" autocomplete="nickname" maxlength="21" placeholder="pixelqueen"></label><div class="simnote" style="margin:0">${TESTER_NOTICE}</div>` : ''}
         <p id="err" class="err" role="alert"></p>
         <button class="btn" type="submit">${mode === 'signin' ? 'Sign in' : 'Create account'}</button>
       </form>
@@ -691,7 +703,7 @@ async function settings(section = 'profile') {
       ${toggle('ssc', 'Show my sales history publicly', p.show_sales_chart, 'Visitors see your sales chart and total sales. Your earnings after fees are always private.')}
       <div class="kv"><span>Username</span><b>@${esc(p.username)}</b></div><div class="kv"><span>Email</span><b>${esc(state.user?.email || '')}</b></div>
       <div class="kv"><span>Age</span><b>${pv?.is_adult ? '18 or older' : 'Not confirmed as 18+: buying and selling are off'}</b></div>
-      <div class="row"><button class="btn ghost" id="signout">${icon('out')} Sign out</button></div>
+      <div class="row"><button class="btn ghost" id="signout">${icon('out')} Sign out</button><a class="btn ghost" data-feedback href="#">${icon('bell')} Send feedback</a></div>
       <p class="hint">Need your account deleted? In this preview, ask the PIXL DROP team. A self-serve option comes before launch.</p></section>`;
     body.querySelector('#ssc').addEventListener('change', async (e) => { const err = await saveProfile({ show_sales_chart: e.target.checked }, e.target.checked ? 'Sales history is public' : 'Sales history is hidden'); if (err) toast(err); });
     body.querySelector('#signout').addEventListener('click', signOut);
@@ -786,7 +798,7 @@ async function plans() {
   view.innerHTML = `<div class="page-head center"><h1>${icon('plans')} Plans</h1><p class="lead muted">Drawing and following are free. Paid plans let you post more, keep more when you sell, and start your own crew.</p></div>
     <p class="simnote narrow">Demo: payments aren't turned on and these test prices may change. Nothing is charged.</p>
     <div class="plan-grid">${PLANS.map((pl, i) => `<article class="plan ${pl.hot ? 'hot' : ''} ${cur === pl.id ? 'current' : ''}">
-      ${pl.hot ? '<span class="ribbon">Most popular</span>' : ''}
+      ${pl.hot ? '<span class="ribbon">Featured</span>' : ''}
       <div class="plan-art" aria-hidden="true">${spriteArt(pl.art)}</div>
       <h2>${esc(pl.name)}</h2><p class="muted">${esc(pl.tagline)}</p>
       <p class="plan-price"><b>${pl.price}</b> <span class="muted">${pl.per}</span></p>
@@ -843,3 +855,4 @@ sb.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_OUT') loadSession(); });
 await loadSession();
 addEventListener('hashchange', route);
 route();
+showTesterNotice();
