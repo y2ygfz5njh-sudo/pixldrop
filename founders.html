@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Founding Artist Pass — PIXL DROP</title>
+  <meta name="description" content="Be one of 500 Founding Artists of PIXL DROP: 12 months of Pro, a Founder badge and a numbered Founder piece. Full refund any time before launch.">
+  <meta name="theme-color" content="#0B0F0C">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Pixelify+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="testbar" hidden style="background:#FF6F9F;color:#0B0F0C;text-align:center;font-family:var(--display);font-size:11px;padding:8px">TEST MODE · no real money · use Stripe test card 4242 4242 4242 4242</div>
+  <header class="nav wrap">
+    <a class="logo" href="index.html" aria-label="PIXL DROP home">
+      <span class="logo-mark" aria-hidden="true"><i style="--c:#B6F35C"></i><i style="--c:#4FD1B5"></i><i style="--c:#FF6F9F"></i><i style="--c:#A78BFA"></i><i style="--c:#B6F35C"></i><i style="--c:#FF9A4D"></i><i style="--c:#FF6F9F"></i><i style="--c:#4FD1B5"></i><i style="--c:#B6F35C"></i></span>
+      <span class="logo-word">PIXL DROP</span>
+    </a>
+    <nav class="nav-links" aria-label="Main"><a href="index.html">Home</a><a href="#faq">Questions</a></nav>
+  </header>
+
+  <main>
+    <section class="hero wrap">
+      <span class="badge badge-hot">Only 500 passes</span>
+      <h1 class="display">Become a<br>Founding Artist</h1>
+      <p class="lead">PIXL DROP is a new home where pixel artists sell one-of-a-kind pieces for real money, alone or with their crew. It's in development now. Founding Artists get in first.</p>
+
+      <div class="founders" style="width:100%;max-width:760px;text-align:left">
+        <div class="founders-copy">
+          <span class="founders-kicker">Founding Artist Pass</span>
+          <h2 class="display-md">$29 one-time</h2>
+          <ul>
+            <li>12 months of the Pro plan from launch day (50 mints a week, 128×128 canvas, drops, lowest fee)</li>
+            <li>Permanent Founder badge on your profile</li>
+            <li>A numbered Founder piece slot (#1–#500), never made again</li>
+            <li>Early access to the private beta</li>
+          </ul>
+        </div>
+        <div class="stack" style="display:flex;flex-direction:column;gap:12px;align-items:stretch;min-width:220px">
+          <label style="color:#0B0F0C;flex-direction:row;align-items:flex-start;gap:10px;font-size:17px"><input type="checkbox" id="agree" style="width:20px;height:20px;margin-top:3px">I'm 18 or older and I've read the refund promise below.</label>
+          <a id="buy" class="btn btn-dark" href="#" aria-disabled="true">Get the pass</a>
+          <p id="buyerr" class="error" role="alert" hidden style="color:#7A1036;margin:0"></p>
+        </div>
+      </div>
+
+      <div class="panel" style="width:100%;max-width:760px;padding:24px;text-align:left">
+        <h2 class="display-sm" style="margin-bottom:12px">Our refund promise</h2>
+        <p style="margin:0 0 8px">Changed your mind? <strong>Get 100% back any time before launch.</strong> Just reply to your receipt email.</p>
+        <p style="margin:0;color:var(--muted)">If PIXL DROP hasn't launched by <strong>June 30, 2027</strong>, everyone is refunded automatically. Payments are handled securely by Stripe; we never see your card.</p>
+      </div>
+    </section>
+
+    <section id="faq" class="wrap section faq">
+      <h2 class="display-md center">Questions</h2>
+      <details class="panel"><summary>Is this an investment?</summary><p>No. It's a pass for tools and a badge. It doesn't promise any earnings, and Founder pieces aren't sold as investments.</p></details>
+      <details class="panel"><summary>When does PIXL DROP launch?</summary><p>We're building it now and will email you beta access first. If we haven't launched by June 30, 2027, you get a full refund automatically.</p></details>
+      <details class="panel"><summary>Is this crypto or NFTs?</summary><p>No. No crypto, no wallets, no tokens. Normal payments through Stripe.</p></details>
+      <details class="panel"><summary>What happens after the 12 months?</summary><p>You keep the Founder badge and your Founder piece forever. You can stay on Pro at the normal price or switch to the free plan.</p></details>
+      <details class="panel"><summary>I'm under 18. Can I join?</summary><p>You can join the free waitlist on the <a href="index.html">home page</a>. Paid passes are for people 18 and older.</p></details>
+    </section>
+  </main>
+
+  <footer class="footer"><div class="wrap footer-row"><span>No crypto. No wallets. Just pixels. · <a href="privacy.html" style="color:inherit">Privacy</a></span><a href="index.html">Join the free waitlist instead</a></div></footer>
+
+  <script src="config.js"></script>
+  <script>
+  (function () {
+    var cfg = window.PIXL_CONFIG || {}, link = cfg.foundingPassLink || '', buy = document.getElementById('buy'),
+        agree = document.getElementById('agree'), err = document.getElementById('buyerr');
+    var src = (new URLSearchParams(location.search).get('src') || 'direct').replace(/[^a-z0-9_-]/gi, '').slice(0, 40) || 'direct';
+    if (cfg.foundingPassMode === 'test') document.getElementById('testbar').hidden = false;
+    if (!/^https:\/\/(buy|checkout)\.stripe\.com\//.test(link)) { buy.textContent = 'Opening soon'; } else { buy.removeAttribute('aria-disabled'); }
+    buy.addEventListener('click', function (e) {
+      e.preventDefault();
+      if (!/^https:\/\/(buy|checkout)\.stripe\.com\//.test(link)) { err.hidden = false; err.textContent = 'Passes open soon. Join the free waitlist on the home page to hear first.'; return; }
+      if (!agree.checked) { err.hidden = false; err.textContent = 'Please confirm you\'re 18+ and have read the refund promise.'; agree.focus(); return; }
+      location.href = link + (link.indexOf('?') < 0 ? '?' : '&') + 'client_reference_id=' + encodeURIComponent(src);
+    });
+    agree.addEventListener('change', function () { err.hidden = true; });
+  })();
+  </script>
+</body>
+</html>

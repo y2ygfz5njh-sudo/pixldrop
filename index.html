@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PIXL DROP — Something is being drawn</title>
+  <meta name="description" content="The first place pixel artists earn real money, alone or with their crew. Every piece exists only once. Join the waitlist.">
+  <meta property="og:title" content="PIXL DROP — Something is being drawn">
+  <meta property="og:description" content="Every piece exists only once. Make it. Own it. Build it with your crew. Join the waitlist.">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#0B0F0C">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Pixelify+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#join">Skip to the waitlist</a>
+  <canvas id="rain" aria-hidden="true"></canvas>
+
+  <header class="nav wrap">
+    <a class="logo" href="#" aria-label="PIXL DROP home">
+      <span class="logo-mark" aria-hidden="true">
+        <i style="--c:#B6F35C"></i><i style="--c:#4FD1B5"></i><i style="--c:#FF6F9F"></i>
+        <i style="--c:#A78BFA"></i><i style="--c:#B6F35C"></i><i style="--c:#FF9A4D"></i>
+        <i style="--c:#FF6F9F"></i><i style="--c:#4FD1B5"></i><i style="--c:#B6F35C"></i>
+      </span>
+      <span class="logo-word">PIXL DROP</span>
+    </a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="#teaser">What's coming</a>
+      <a href="#founders">Founding artists</a>
+      <a class="btn btn-sm" href="#join">Join waitlist</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero wrap">
+      <span class="badge badge-hot">● Secret project</span>
+      <h1 class="display">Something is<br>being drawn.</h1>
+      <p class="lead">The first place pixel artists earn real money, alone or with their crew. Every piece exists only once. No coins, no crypto, no wallets.</p>
+
+      <div class="countdown" role="timer" aria-live="off" aria-label="Time until launch">
+        <div class="tick panel"><span class="num" id="cd-d">00</span><span class="unit">Days</span></div>
+        <div class="tick panel"><span class="num" id="cd-h">00</span><span class="unit">Hrs</span></div>
+        <div class="tick panel"><span class="num" id="cd-m">00</span><span class="unit">Min</span></div>
+        <div class="tick panel"><span class="num num-hot" id="cd-s">00</span><span class="unit">Sec</span></div>
+      </div>
+
+      <div id="join" class="join panel">
+        <form id="waitlist" novalidate>
+          <div class="fields">
+            <label>Email or phone
+              <input id="contact" name="contact" autocomplete="email" placeholder="you@email.com" required>
+            </label>
+            <label>Reserve your @username
+              <input id="username" name="username" autocomplete="nickname" placeholder="pixelqueen" maxlength="21">
+            </label>
+          </div>
+          <p id="form-error" class="error" role="alert" hidden></p>
+          <button class="btn btn-block" type="submit">Get early access</button>
+          <p class="fine">Usernames are first come, first served. We'll only message you about the launch. <a href="privacy.html">Privacy</a></p>
+        </form>
+        <div id="joined" class="joined" hidden>
+          <p class="display-sm accent">You're in.</p>
+          <p id="joined-msg"></p>
+          <p class="muted">Share PIXL DROP with your friends. Every 3 who join moves you up the list.</p>
+          <button id="share" class="btn btn-ghost" type="button">Copy invite link</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="teaser" class="wrap section">
+      <h2 class="display-md center">Three things we can tell you</h2>
+      <div class="cards">
+        <article class="card panel">
+          <span class="card-num" style="--c:#FF9A4D">01</span>
+          <h3>Build it with your crew</h3>
+          <p>Start a guild, draw one giant piece together, and the money splits automatically when it sells.</p>
+        </article>
+        <article class="card panel">
+          <span class="card-num" style="--c:#4FD1B5">02</span>
+          <h3>Real money, not coins</h3>
+          <p>Sales pay out to your bank. And you earn 5% every time your piece is resold, forever.</p>
+        </article>
+        <article class="card panel">
+          <span class="card-num" style="--c:#B6F35C">03</span>
+          <h3>Only one exists</h3>
+          <p>Every piece is a 1-of-1 with a replay of every pixel being drawn. Proof a real artist made it.</p>
+        </article>
+      </div>
+
+      <div class="reveals" id="reveals" aria-label="Daily reveals"></div>
+      <p class="muted center">A new piece is revealed every day until launch.</p>
+    </section>
+
+    <section id="founders" class="wrap section">
+      <div class="founders">
+        <div class="founders-copy">
+          <span class="founders-kicker">Only 150 spots</span>
+          <h2 class="display-md">Become a founding artist</h2>
+          <ul>
+            <li>Pro plan free for 3 months</li>
+            <li>Permanent Founder badge on your profile</li>
+            <li>A numbered Founder piece (#1–#500)</li>
+            <li>Your art on the front page on launch day</li>
+            <li>Early access to the private beta</li>
+          </ul>
+        </div>
+        <a class="btn btn-dark" href="#join">Apply with your art</a>
+      </div>
+    </section>
+
+    <section class="wrap section faq">
+      <h2 class="display-md center">Questions</h2>
+      <details class="panel"><summary>Is this crypto or NFTs?</summary><p>No. No crypto, no wallets, no tokens. You pay and get paid in normal money, by card or Apple Pay, through Stripe.</p></details>
+      <details class="panel"><summary>What do I get when I buy a piece?</summary><p>You become its only owner. Keep it, use it as your avatar, order a print, or resell it. The original artist's name stays on it forever.</p></details>
+      <details class="panel"><summary>Does it cost anything to make art?</summary><p>Drawing is free forever. The free plan lets you mint 5 pieces a week to sell. Paid plans unlock more.</p></details>
+      <details class="panel"><summary>Who can sell?</summary><p>Anyone 18 or older can buy and sell for money. Younger artists can still draw, show off their work and join the community.</p></details>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-row">
+      <span>No crypto. No wallets. Just pixels. · <a href="founders.html" style="color:inherit">Founding Artists</a> · <a href="privacy.html" style="color:inherit">Privacy</a></span>
+      <nav class="socials" aria-label="Social">
+        <a href="#" data-social="tiktok">TikTok</a>
+        <a href="#" data-social="youtube">YouTube</a>
+        <a href="#" data-social="instagram">Instagram</a>
+        <a href="#" data-social="x">X</a>
+        <a href="#" data-social="discord">Discord</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="config.js"></script>
+  <script src="sprites.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
