@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>PIXL DROP — Preview</title>
+  <meta name="robots" content="noindex,nofollow">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Pixelify+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="app.css">
+  <link rel="stylesheet" href="live.css?v=29">
+</head>
+<body>
+  <a class="skip" href="#view">Skip to content</a>
+  <div class="shell">
+    <header class="top">
+      <a class="logo" href="#/feed" aria-label="PIXL DROP home"><span class="logo-mark" aria-hidden="true"></span><span class="logo-word">PIXL DROP</span></a>
+      <nav aria-label="Main" class="mainnav">
+        <a href="#/feed" data-icon="feed" data-sec="feed"><span class="lbl">Feed</span></a>
+        <a href="#/discover" data-icon="discover" data-sec="discover"><span class="lbl">Discover</span></a>
+        <a href="#/draw" data-icon="draw" data-sec="draw" class="nav-draw"><span class="lbl">Draw</span></a>
+        <a href="#/crews" data-icon="crews" data-sec="crews" class="nav-extra"><span class="lbl">Crews</span></a>
+        <a href="#/plans" data-icon="plans" data-sec="plans" class="nav-extra"><span class="lbl">Plans</span></a>
+        <a href="#/me" data-icon="profile" data-sec="me"><span class="lbl">Profile</span></a>
+        <a href="#/settings" data-icon="settings" data-sec="settings" class="nav-extra"><span class="lbl">Settings</span></a>
+        <button type="button" class="nav-more" id="more" data-icon="more" aria-haspopup="dialog"><span class="lbl">More</span></button>
+      </nav>
+      <div class="who">
+        <button class="themebtn" id="mode" type="button"></button>
+        <span id="who"></span>
+      </div>
+    </header>
+    <div class="col">
+      <div class="mock" role="note"><span>Preview</span> Test accounts only. Sales and plans are simulated, no real money.</div>
+      <main id="view" tabindex="-1"><p class="muted">Loading…</p></main>
+    </div>
+  </div>
+  <dialog id="dlg" aria-labelledby="dlg-title"><div id="dlg-body"></div></dialog>
+  <div id="toast" class="toast" role="status" hidden></div>
+  <script src="config.js"></script>
+  <script src="sprites.js"></script>
+  <script type="module" src="live.js?v=30"></script>
+</body>
+</html>
