@@ -67,13 +67,16 @@
   <script>
   (function () {
     var cfg = window.PIXL_CONFIG || {}, link = cfg.foundingPassLink || '', buy = document.getElementById('buy'),
+        isTest = /^https:\/\/buy\.stripe\.com\/test_/.test(link), isLive = /^https:\/\/buy\.stripe\.com\/(?!test_)/.test(link),
+        // Off unless explicitly enabled AND the link matches the mode; live also needs a separate approval flag.
+        open = cfg.foundingPassEnabled === true && ((cfg.foundingPassMode === 'test' && isTest) || (cfg.foundingPassMode === 'live' && isLive && cfg.foundingPassLiveApproved === true)),
         agree = document.getElementById('agree'), err = document.getElementById('buyerr');
     var src = (new URLSearchParams(location.search).get('src') || 'direct').replace(/[^a-z0-9_-]/gi, '').slice(0, 40) || 'direct';
     if (cfg.foundingPassMode === 'test') document.getElementById('testbar').hidden = false;
-    if (!/^https:\/\/(buy|checkout)\.stripe\.com\//.test(link)) { buy.textContent = 'Opening soon'; } else { buy.removeAttribute('aria-disabled'); }
+    if (!open) { buy.textContent = 'Opening soon'; } else { buy.removeAttribute('aria-disabled'); }
     buy.addEventListener('click', function (e) {
       e.preventDefault();
-      if (!/^https:\/\/(buy|checkout)\.stripe\.com\//.test(link)) { err.hidden = false; err.textContent = 'Passes open soon. Join the free waitlist on the home page to hear first.'; return; }
+      if (!open) { err.hidden = false; err.textContent = 'Passes open soon. Join the free waitlist on the home page to hear first.'; return; }
       if (!agree.checked) { err.hidden = false; err.textContent = 'Please confirm you\'re 18+ and have read the refund promise.'; agree.focus(); return; }
       location.href = link + (link.indexOf('?') < 0 ? '?' : '&') + 'client_reference_id=' + encodeURIComponent(src);
     });
