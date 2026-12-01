@@ -435,3 +435,27 @@ ul.plain { margin: 0; padding-left: 18px; color: var(--muted); }
 .plan > p.muted { min-height: 3.1em; }
 .mock a { color: inherit; font-weight: 700; text-decoration: underline; }
 .notice { display: flex; flex-direction: column; gap: 6px; color: var(--text); padding-left: 20px; }
+
+/* ═════ Attention color system (2026-12-01) ═════
+   Studied ideas applied honestly (no pressure tricks):
+   • The art is the hero: pictures sit on the brightest surface; app chrome stays calm and low-saturation.
+   • Isolation effect: ONE warm "do this" color (--cta) per screen, used only for the main action
+     (Post to Feed, Practice buy, Follow, Create account, the featured plan, the Draw tab).
+   • Warm colors advance, cool colors recede; orange next to green/blue themes is near-complementary, so it pops.
+   • Fixed meanings: orange = main action · gold = price/money · accent = where you are/selected · pink = test/warning. */
+:root { --cta: #FF8A4C; --on-cta: #1A0F08; --price: #F7C948; }
+[data-theme="light"], [data-theme="pocket"] { --price: #8A5A00; }
+.btn.cta { background: var(--cta); color: var(--on-cta); box-shadow: inset 0 -4px 0 rgba(0,0,0,.25), inset 0 3px 0 rgba(255,255,255,.35); }
+.price { color: var(--price); }
+.newtag { font: 700 .68rem var(--ui); color: var(--accent); box-shadow: inset 0 0 0 2px var(--accent); padding: 1px 5px; margin-right: 6px; vertical-align: 2px; }
+.chip.sale .pxi { width: 14px; height: 14px; color: var(--price); }
+.chip.sale[aria-pressed="true"] { background: var(--price); color: #1A1300; }
+.chip.sale[aria-pressed="true"] .pxi { color: #1A1300; }
+.top nav.mainnav a.nav-draw, .nav-draw { background: var(--cta) !important; color: var(--on-cta) !important; box-shadow: inset 0 -4px 0 rgba(0,0,0,.2) !important; }
+.top nav.mainnav a.nav-draw[aria-current="page"] { background: var(--cta) !important; color: var(--on-cta) !important; box-shadow: inset 0 -4px 0 rgba(0,0,0,.2), inset 0 0 0 3px var(--text) !important; }
+[data-theme="light"] .btn.cta, [data-theme="pocket"] .btn.cta,
+[data-theme="light"] .nav-draw, [data-theme="pocket"] .nav-draw { box-shadow: inset 0 0 0 2px #9A3412, inset 0 -4px 0 rgba(0,0,0,.2) !important; }
+/* Money must never be ambiguous: prices use the plain readable font with even-width digits (pixel "2" can read as "8"). */
+.price, .plan-price b, .kv b, td.num { font-family: var(--body) !important; font-variant-numeric: tabular-nums; }
+.price { font-weight: 800; letter-spacing: .01em; }
+.plan-price b { font-size: 2rem; font-weight: 800; }

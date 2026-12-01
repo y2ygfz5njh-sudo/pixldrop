@@ -45,7 +45,7 @@ const card = (a) => { cache.set(a.id, a); return `
   <a class="card" href="#/piece/${a.id}">
     <span class="art-frame"><canvas class="art" data-art="${a.id}" role="img" aria-label="${esc(a.title)}"></canvas></span>
     <div class="card-body">
-      <div class="meta"><span class="title">${esc(a.title)}</span>${a.listed ? `<span class="price">${money(a.price_cents)}</span>` : ''}</div>
+      <div class="meta"><span class="title">${Date.now() - new Date(a.minted_at) < 864e5 ? '<span class="newtag">New</span>' : ''}${esc(a.title)}</span>${a.listed ? `<span class="price">${money(a.price_cents)}</span>` : ''}</div>
       <span class="muted by">by @${esc(a.creator?.username)}</span>
       ${(a.tags || []).length ? `<span class="tagline">${a.tags.map((t) => '#' + esc(t)).join(' ')}</span>` : ''}
       ${a.status === 'frozen' ? '<span class="tag hot">Under review</span>' : ''}
@@ -129,7 +129,7 @@ function pixelChart(canvas, series) {
 /* ───────── tester safety: feedback + one-time notice ───────── */
 const FEEDBACK_EMAIL = 'tgrealcooltg@gmail.com';
 const feedbackHref = () => `mailto:${FEEDBACK_EMAIL}?subject=${encodeURIComponent('PIXL DROP tester feedback')}&body=${encodeURIComponent(`What happened:\n\nWhat you expected:\n\nPhone or computer (and browser):\n\nPage: ${location.hash || '#/feed'}\n`)}`;
-document.addEventListener('click', (e) => { const a = e.target.closest?.('[data-feedback]'); if (a) a.href = feedbackHref(); });
+document.addEventListener('click', (e) => { const a = e.target.closest?.('[data-feedback]'); if (a) a.href = feedbackHref(); if (e.target.closest?.('[data-sale-filter]')) feedState.sale = true; });
 const TESTER_NOTICE = `<ul class="plain notice"><li><b>This is a public test.</b> Anyone with the link can open it.</li><li><b>No real money.</b> Sales and plans are simulated.</li><li><b>Don't post confidential art or personal information</b> (no real name, address or phone number in your profile).</li><li>Use a <b>new password</b> you don't use anywhere else.</li><li>Test accounts and art may be deleted when the test ends.</li></ul>`;
 function showTesterNotice() {
   if (localStorage.getItem('pixl-notice-v1')) return;
@@ -206,7 +206,7 @@ function auth(mode = 'signin') {
         <label>Password<input id="pw" type="password" autocomplete="${mode === 'signin' ? 'current-password' : 'new-password'}" minlength="8" required></label>
         ${mode === 'signup' ? `<label>Username<input id="un" autocomplete="nickname" maxlength="21" placeholder="pixelqueen"></label><div class="simnote" style="margin:0">${TESTER_NOTICE}</div>` : ''}
         <p id="err" class="err" role="alert"></p>
-        <button class="btn" type="submit">${mode === 'signin' ? 'Sign in' : 'Create account'}</button>
+        <button class="btn cta" type="submit">${mode === 'signin' ? 'Sign in' : 'Create account'}</button>
       </form>
     </div></div>`;
   view.querySelectorAll('[data-m]').forEach((b) => b.addEventListener('click', () => auth(b.dataset.m)));
@@ -250,7 +250,7 @@ function chooseUsername() {
 }
 
 /* ───────── feed ───────── */
-const feedState = { who: 'everyone', tag: '', q: '' };
+const feedState = { who: 'everyone', tag: '', q: '', sale: false };
 async function followToggle(btn, id, set) {
   if (needProfile()) return;
   const on = set.has(id);
@@ -267,7 +267,7 @@ async function feed() {
   const followed = new Set((fol.data || []).map((f) => f.followee_id));
   view.innerHTML = `${me ? '' : `<section class="hero panel">
       <div class="hero-copy"><h1>Draw it. Post it. Get collected.</h1><p class="lead">PIXL DROP is a home for pixel art. Draw in your browser, share it with everyone and follow the artists you love.</p>
-        <div class="row"><a class="btn" href="#/auth">${icon('profile')} Create a free account</a><a class="btn ghost" href="#/discover">${icon('discover')} Look around</a></div></div>
+        <div class="row"><a class="btn cta" href="#/auth">${icon('profile')} Create a free account</a><a class="btn ghost" href="#/discover">${icon('discover')} Look around</a></div></div>
       <div class="hero-art" aria-hidden="true">${[0, 1, 2, 4, 6, 7].map((i) => spriteArt(i)).join('')}</div></section>`}
     <div class="page-head split"><div><h1>${icon('feed')} Feed</h1><p class="muted">${me ? 'New art from everyone, or just the artists you follow.' : 'The newest pixel art on PIXL DROP.'}</p></div>
       <div class="row tight"><div class="seg" role="radiogroup" aria-label="Show art from"><button role="radio" aria-checked="${feedState.who === 'everyone'}" data-who="everyone">Everyone</button><button role="radio" aria-checked="${feedState.who === 'following'}" data-who="following">Following</button></div>
@@ -302,7 +302,7 @@ async function discover() {
   const suggest = (artists || []).filter((p) => p.id !== me?.id).slice(0, 6);
   view.innerHTML = `<div class="page-head"><h1>${icon('discover')} Discover</h1><p class="muted">Search for art, artists and tags, or browse what's popular.</p></div>
     <label class="bigsearch">${icon('search')}<span class="sr">Search</span><input id="q" type="search" placeholder="Try “cat”, “@mochipix” or “#fantasy”" value="${esc(feedState.q)}"></label>
-    ${topTags.length ? `<div class="chips" role="group" aria-label="Popular tags"><button class="chip" aria-pressed="${!feedState.tag}" data-tag="">All</button>${topTags.map((t) => `<button class="chip" aria-pressed="${feedState.tag === t}" data-tag="${esc(t)}">#${esc(t)}</button>`).join('')}</div>` : ''}
+    ${topTags.length ? `<div class="chips" role="group" aria-label="Popular tags"><button class="chip sale" aria-pressed="${feedState.sale}" data-sale>${icon('coin')} For sale</button><button class="chip" aria-pressed="${!feedState.tag}" data-tag="">All</button>${topTags.map((t) => `<button class="chip" aria-pressed="${feedState.tag === t}" data-tag="${esc(t)}">#${esc(t)}</button>`).join('')}</div>` : ''}
     <section class="disc-section" id="browse">
       <div class="section-head"><h2>${icon('heart')} Artists to follow</h2></div>
       <div class="artist-row">${suggest.length ? suggest.map((p) => { const a = firstArt(p.id); if (a) cache.set(a.id, a); return `<article class="artist-card">
@@ -315,17 +315,18 @@ async function discover() {
     <div class="section-head"><h2 id="results-title">${icon('star')} New and popular</h2></div>
     <div class="gallery" id="results" aria-live="polite"></div>`;
   const render = () => {
-    const q = feedState.q.trim().toLowerCase().replace(/^[@#]/, ''), filtering = !!(q || feedState.tag);
-    const list = (arts || []).filter((a) => (!feedState.tag || (a.tags || []).includes(feedState.tag))
+    const q = feedState.q.trim().toLowerCase().replace(/^[@#]/, ''), filtering = !!(q || feedState.tag || feedState.sale);
+    const list = (arts || []).filter((a) => (!feedState.sale || a.listed) && (!feedState.tag || (a.tags || []).includes(feedState.tag))
       && (!q || a.title.toLowerCase().includes(q) || (a.creator?.username || '').toLowerCase().includes(q) || (a.tags || []).some((t) => t.includes(q))));
     view.querySelector('#browse').hidden = filtering;
-    view.querySelector('#results-title').innerHTML = `${icon(filtering ? 'search' : 'star')} ${filtering ? `${list.length} result${list.length === 1 ? '' : 's'}` : 'New and popular'}`;
+    view.querySelector('#results-title').innerHTML = `${icon(filtering ? 'search' : 'star')} ${filtering ? `${list.length} ${feedState.sale && !q && !feedState.tag ? 'for sale' : `result${list.length === 1 ? '' : 's'}`}` : 'New and popular'}`;
     const box = view.querySelector('#results');
     box.innerHTML = error ? empty('Couldn\'t load art.', 7) : list.length ? list.map(card).join('') : empty('Nothing matches. Try another word or tag.', 2);
     paint(box);
   };
   view.querySelector('#q').addEventListener('input', (e) => { feedState.q = e.target.value; render(); });
   view.querySelectorAll('[data-tag]').forEach((b) => b.addEventListener('click', () => { feedState.tag = b.dataset.tag; view.querySelectorAll('[data-tag]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); render(); }));
+  view.querySelector('[data-sale]')?.addEventListener('click', (e) => { feedState.sale = !feedState.sale; e.currentTarget.setAttribute('aria-pressed', String(feedState.sale)); render(); });
   view.querySelectorAll('[data-follow]').forEach((b) => b.addEventListener('click', () => followToggle(b, b.dataset.follow, followed)));
   paint(); render();
 }
@@ -367,7 +368,7 @@ async function studio() {
         <label class="check"><input type="checkbox" id="declare"> I made this and have the right to sell it.</label>
         <p class="hint">Practice only: no real money moves. Selling rules and fees aren't final.</p></div></details>
       <div id="checks" class="checks"></div><p class="hint">Posts left this week: <b>${Math.max(0, quota - (used ?? 0))} of ${quota}</b> · max 2 a day. Drafts are unlimited.</p>
-      <p id="minterr" class="err" role="alert"></p><button class="btn" id="mint">${icon('star')} Post to Feed</button></div></div>`;
+      <p id="minterr" class="err" role="alert"></p><button class="btn cta" id="mint">${icon('star')} Post to Feed</button></div></div>`;
   const board = view.querySelector('#board'), ctx = board.getContext('2d');
   const draw = () => {
     ctx.clearRect(0, 0, board.width, board.height);
@@ -471,8 +472,8 @@ async function piece(id) {
     <div class="stack"><div class="row"><span class="tag">Posted ${date(a.minted_at)}</span>${a.status === 'frozen' ? '<span class="tag hot">Under review</span>' : ''}</div>
       <h1>${esc(a.title)}</h1>${(a.tags || []).length ? `<p class="tagline">${a.tags.map((t) => '#' + esc(t)).join(' ')}</p>` : ''}<p>Created by <a href="#/u/${esc(a.creator?.username)}">@${esc(a.creator?.username)}</a> · Owned by <a href="#/u/${esc(a.owner?.username)}">@${esc(a.owner?.username)}</a></p>
       ${a.listed ? `<div class="panel stack"><div class="row" style="justify-content:space-between"><span class="muted">Price</span><span class="price" style="font-size:18px">${money(a.price_cents)}</span></div>
-        ${mine ? '' : `<button class="btn" id="buy">Practice buy · ${money(a.price_cents + 49)}</button>`}
-        <p class="muted" style="margin:0">Includes a $0.49 checkout fee. You get sole ownership of this piece and a personal-use license; the artist keeps the copyright. Not an investment. No real money moves in this build.</p><p id="buyerr" class="err" role="alert"></p></div>` : '<p class="muted">Not for sale right now.</p>'}
+        ${mine ? '' : `<button class="btn cta" id="buy">${icon('coin')} Practice buy · ${money(a.price_cents + 49)}</button>`}
+        <p class="muted" style="margin:0">Includes a $0.49 checkout fee. You get sole ownership of this piece and a personal-use license; the artist keeps the copyright. Not an investment. No real money moves in this build.</p><p id="buyerr" class="err" role="alert"></p></div>` : `<p class="muted">${mine ? 'Not listed for sale. You can list it below.' : 'Not for sale right now: the owner hasn\'t listed it.'} <a href="#/discover" data-sale-filter>See art that's for sale</a></p>`}
       ${mine && a.status === 'live' ? `<div class="panel stack"><h3>${a.listed ? 'Change price (simulated)' : 'List for sale (simulated)'}</h3><div class="row"><input id="lp" inputmode="decimal" placeholder="12.00" aria-label="Price in dollars" style="width:140px"><button class="btn small" id="list">${a.listed ? 'Update' : 'List'}</button>${a.listed ? '<button class="btn ghost small" id="unlist">Unlist</button>' : ''}</div><p id="listerr" class="err" role="alert"></p></div>` : ''}
       ${canFeature ? `<button class="btn ghost small" id="feature">${me.featured_artwork_id === a.id ? 'Featured on your profile' : 'Feature on my profile'}</button>` : ''}
       <h2 style="margin-top:12px">Ownership history</h2>
@@ -485,7 +486,19 @@ async function piece(id) {
     const gg = { ...g, px: Array(g.w * g.h).fill(null) }; let k = 0; clearInterval(piece.t);
     piece.t = setInterval(() => { if (k >= rp.length) { clearInterval(piece.t); return; } const [i, v] = rp[k++]; gg.px[i] = v; drawGrid(big, gg); }, 30);
   });
-  view.querySelector('#buy')?.addEventListener('click', async () => { if (needProfile()) return; const r = await sb.rpc('purchase_artwork_mock', { p_artwork: id }); if (r.error) { view.querySelector('#buyerr').textContent = friendly(r.error); return; } toast('Purchased (simulated)'); piece(id); });
+  const doBuy = async () => {
+    const r = await sb.rpc('purchase_artwork_mock', { p_artwork: id });
+    if (r.error && /adults_only/.test(r.error.message)) {
+      modal(`<div class="dlg-head"><h2 id="dlg-title">${icon('shield')} Practice buying is 18+</h2><button class="iconbtn" data-close aria-label="Close">${icon('close')}</button></div>
+        <p>Buying and selling are for people 18 or older. In this test, no real money moves, so you only need to confirm your age. Real purchases later will need an ID check.</p>
+        <div class="row" style="margin-top:14px"><button class="btn cta" id="adult-yes">${icon('check')} I'm 18 or older</button><button class="btn ghost" data-close>I'm under 18</button></div>`);
+      dlg.querySelector('#adult-yes').addEventListener('click', async () => { dlg.close(); const d = await sb.rpc('declare_adult_for_practice'); if (d.error) { toast(friendly(d.error)); return; } doBuy(); });
+      return;
+    }
+    if (r.error) { view.querySelector('#buyerr').textContent = friendly(r.error); return; }
+    toast('You own it now! (practice buy, no real money)'); piece(id);
+  };
+  view.querySelector('#buy')?.addEventListener('click', () => { if (needProfile()) return; doBuy(); });
   view.querySelector('#list')?.addEventListener('click', async () => { const p = parsePrice(view.querySelector('#lp').value); if (p == null) { view.querySelector('#listerr').textContent = 'Enter a price like 12 or 12.50.'; return; } const r = await sb.rpc('set_listing', { p_artwork: id, p_price_cents: p }); if (r.error) { view.querySelector('#listerr').textContent = friendly(r.error); return; } toast('Listed'); piece(id); });
   view.querySelector('#unlist')?.addEventListener('click', async () => { await sb.rpc('set_listing', { p_artwork: id, p_price_cents: null }); piece(id); });
   view.querySelector('#feature')?.addEventListener('click', async () => { const r = await sb.from('profiles').update({ featured_artwork_id: id }).eq('id', me.id); if (r.error) { toast(friendly(r.error)); return; } await loadSession(); toast('Featured'); piece(id); });
@@ -535,7 +548,7 @@ async function profile(name, tab = 'created') {
         ${socialLinks(u.socials) ? `<div class="socials">${socialLinks(u.socials)}</div>` : ''}
       </div>
       <div class="prof-actions">${self ? `<a class="btn" href="#/settings/profile">${icon('palette')} Customize profile</a><a class="btn ghost" href="#/draw">${icon('draw')} Draw</a>`
-        : state.profile ? `<button class="btn ${following ? 'ghost' : ''}" id="follow">${following ? `${icon('check')} Following` : `${icon('heart')} Follow`}</button>` : `<a class="btn" href="#/auth">${icon('heart')} Sign in to follow</a>`}</div>
+        : state.profile ? `<button class="btn ${following ? 'ghost' : 'cta'}" id="follow">${following ? `${icon('check')} Following` : `${icon('heart')} Follow`}</button>` : `<a class="btn" href="#/auth">${icon('heart')} Sign in to follow</a>`}</div>
     </div>
     <div class="prof-row">
       ${feat ? `<a class="panel featured" href="#/piece/${feat.id}"><span class="eyebrow">${icon('star')} Featured</span><canvas class="art" data-art="${feat.id}" role="img" aria-label="${esc(feat.title)}"></canvas><b>${esc(feat.title)}</b></a>` : ''}
@@ -805,7 +818,7 @@ async function plans() {
       <ul class="perks">${COMPARE.filter((r) => r[i + 1] !== '—' && r[i + 1] !== 'Coming later').slice(1, 7).map((r) => `<li>${icon('check')}<span>${esc(r[0])}${/\d|%/.test(r[i + 1]) ? `: <b>${esc(r[i + 1])}</b>` : ''}</span></li>`).join('')}</ul>
       ${cur === pl.id ? `<button class="btn ghost" id="manage-${pl.id}">${icon('card')} Your plan · Manage</button>`
         : !me ? `<a class="btn ${pl.id === 'free' ? 'ghost' : ''}" href="#/auth">Sign up to choose</a>`
-        : `<button class="btn ${pl.id === 'free' ? 'ghost' : ''}" data-upgrade="${pl.id}">${pl.id === 'free' ? 'Switch to Free' : `${icon('star')} Get ${esc(pl.name)}`}</button>`}
+        : `<button class="btn ${pl.id === 'free' ? 'ghost' : pl.hot ? 'cta' : ''}" data-upgrade="${pl.id}">${pl.id === 'free' ? 'Switch to Free' : `${icon('star')} Get ${esc(pl.name)}`}</button>`}
       ${want?.plan === pl.id && cur !== pl.id ? '<p class="hint center">✓ You told us you\'d want this</p>' : ''}
     </article>`).join('')}</div>
     <section class="panel compare"><h2>${icon('search')} Compare</h2><div class="tablewrap"><table><thead><tr><th>Feature</th><th>Free</th><th>Creator</th><th>Crew</th></tr></thead>
